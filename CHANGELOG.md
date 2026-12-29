@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Performance
 
 - **Reusable Zstd compression context (`flatdemo-core`)**: stored a reusable `zstd::bulk::Compressor<'static>` inside `FlatDemoBuilder` to eliminate per-block `ZSTD_CCtx` heap allocation and teardown when encoding multi-block `.fld` demo containers.
+  - Criterion A/B (`32 × 4 KiB` realistic telemetry blocks, bit-exact roundtrip verified): `4.996 ms` → `294.7 µs` (**16.95× faster**, −94.1%).
 
 ### Changed
 

@@ -31,3 +31,7 @@ criterion = { workspace = true }
 name = "seek_bench"
 harness = false
 
+[[bench]]
+name = "zstd_reuse_ab"
+harness = false
+
