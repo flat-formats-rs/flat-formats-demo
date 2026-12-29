@@ -107,8 +107,8 @@ impl FlatDemoBuilder {
         self.current_tick += TICKS_PER_SEEK_BLOCK as u64;
     }
 
-    /// Builds and serializes the complete container to a byte vector.
-    pub fn build(mut self) -> Vec<u8> {
+    /// Builds and serializes the complete container into a 64-byte aligned [`align_kit::CacheLineBuf`].
+    pub fn build(mut self) -> align_kit::CacheLineBuf {
         let block_count = self.blocks.len() as u32;
         let mut current_offset = 64u64; // FlatDemoHeader size
 
@@ -154,18 +154,15 @@ impl FlatDemoBuilder {
             _reserved: [0; 16],
         };
 
-        let mut out = Vec::with_capacity(total_size);
+        let mut out = align_kit::CacheLineBuf::with_capacity(total_size);
         out.extend_from_slice(header.as_bytes());
 
         // Write block payloads
         for (desc, payload) in &self.blocks {
             let pad_needed = (desc.file_offset as usize).saturating_sub(out.len());
-            out.resize(out.len() + pad_needed, 0);
+            out.push_zeroes(pad_needed);
             out.extend_from_slice(payload);
-            let align_pad = out.len() % 64;
-            if align_pad != 0 {
-                out.resize(out.len() + (64 - align_pad), 0);
-            }
+            out.align_to(64);
         }
 
         // Write Seek Table at footer
