@@ -106,6 +106,49 @@ fn bench_zstd_reuse(c: &mut Criterion) {
     });
 
     decomp_group.finish();
+
+    let dict = zstd::dict::from_samples(&blocks, 16 * 1024).expect("train dict");
+    let mut dict_builder = FlatDemoBuilder::with_dictionary(100, &dict).expect("dict builder");
+    for blk in &blocks {
+        dict_builder.add_block(blk, 0x1, true);
+    }
+    let dict_container = dict_builder.build();
+    let dict_view = FlatDemoView::new(&dict_container).expect("dict view");
+    let mut dict_decomp = FlatDemoDecompressor::with_dictionary(&dict).expect("dict decomp");
+    let mut dict_scratch = Vec::with_capacity(4096);
+    for (idx, expected) in blocks.iter().enumerate() {
+        dict_view
+            .decompress_block_into(idx, &mut dict_decomp, &mut dict_scratch)
+            .expect("dict decompress");
+        assert_eq!(&dict_scratch, expected, "dict parity mismatch at {idx}");
+    }
+    println!(
+        "Zstd 32x4KiB size: no_dict={} bytes, with_dict={} bytes ({:.1}% delta)",
+        container.len(),
+        dict_container.len(),
+        ((dict_container.len() as f64 - container.len() as f64) / container.len() as f64) * 100.0
+    );
+
+    let mut dict_group = c.benchmark_group("flatdemo_zstd_dict_32x4k");
+    dict_group.bench_function("reusable_no_dict", |b| {
+        b.iter(|| {
+            let mut builder = FlatDemoBuilder::new(100);
+            for blk in &blocks {
+                builder.add_block(black_box(blk.as_slice()), 0x1, true);
+            }
+            black_box(builder.build().len())
+        });
+    });
+    dict_group.bench_function("reusable_with_dict", |b| {
+        b.iter(|| {
+            let mut builder = FlatDemoBuilder::with_dictionary(100, black_box(&dict)).expect("db");
+            for blk in &blocks {
+                builder.add_block(black_box(blk.as_slice()), 0x1, true);
+            }
+            black_box(builder.build().len())
+        });
+    });
+    dict_group.finish();
 }
 
 criterion_group!(benches, bench_zstd_reuse);
