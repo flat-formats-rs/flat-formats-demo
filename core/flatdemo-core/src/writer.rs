@@ -38,6 +38,22 @@ impl FlatDemoBuilder {
         }
     }
 
+    /// Creates a new builder using a pre-trained Zstd dictionary for small-block compression.
+    #[cfg(feature = "zstd")]
+    pub fn with_dictionary(
+        tickrate: u32,
+        dict: &[u8],
+    ) -> Result<Self, crate::reader::FlatDemoError> {
+        let compressor = zstd::bulk::Compressor::with_dictionary(3, dict)
+            .map_err(|_| crate::reader::FlatDemoError::DecompressionFailed { block_idx: 0 })?;
+        Ok(Self {
+            tickrate,
+            blocks: Vec::new(),
+            current_tick: 0,
+            compressor: Some(compressor),
+        })
+    }
+
     /// Adds a 64-tick block payload with optional Zstd compression.
     pub fn add_block(&mut self, uncompressed_payload: &[u8], channel_mask: u32, compress: bool) {
         let uncompressed_size = uncompressed_payload.len() as u32;

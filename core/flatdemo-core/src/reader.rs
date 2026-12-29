@@ -276,4 +276,11 @@ impl FlatDemoDecompressor {
             .map_err(|_| FlatDemoError::DecompressionFailed { block_idx: 0 })?;
         Ok(Self { inner })
     }
+
+    /// Creates a new reusable Zstd decompression context bound to a pre-trained dictionary.
+    pub fn with_dictionary(dict: &[u8]) -> Result<Self, FlatDemoError> {
+        let inner = zstd::bulk::Decompressor::with_dictionary(dict)
+            .map_err(|_| FlatDemoError::DecompressionFailed { block_idx: 0 })?;
+        Ok(Self { inner })
+    }
 }

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- **Opt-in Zstd dictionary support (`flatdemo-core`)**: added `FlatDemoBuilder::with_dictionary` and `FlatDemoDecompressor::with_dictionary` for pre-trained dictionaries on small 4 KiB replay blocks.
+  - Criterion A/B (`32 × 4 KiB` realistic telemetry blocks, 16 KiB trained dict, 32-block parity verified):
+    - Container size: `102,976 B` → **`91,136 B`** (**−11.5%**).
+    - Encode time (incl. per-call context init): `321.8 µs` (`no_dict`) vs `524.2 µs` (`with_dict`) — opt-in trade-off favoring smaller files when storage/bandwidth dominates.
+
+### Changed
+
+- Bumped workspace and internal crate versions from `0.3.0` to `0.4.0`.
+
 ## [0.3.0] - 2026-12-29
 
 ### Performance
