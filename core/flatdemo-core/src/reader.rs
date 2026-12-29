@@ -222,4 +222,58 @@ impl<'a> FlatDemoView<'a> {
 
         Ok(alloc::borrow::Cow::Borrowed(raw))
     }
+
+    /// Decompresses a block payload into a caller-owned buffer reusing a [`FlatDemoDecompressor`].
+    ///
+    /// Eliminates per-block `ZSTD_DCtx` allocation and output `Vec` reallocation in hot seek loops.
+    #[cfg(feature = "zstd")]
+    pub fn decompress_block_into(
+        &self,
+        block_idx: usize,
+        decompressor: &mut FlatDemoDecompressor,
+        out: &mut alloc::vec::Vec<u8>,
+    ) -> Result<(), FlatDemoError> {
+        let block = &self.seek_table[block_idx];
+        let raw = self.block_payload(block);
+
+        if block.compressed_size != block.uncompressed_size {
+            let expected = block.uncompressed_size as usize;
+            out.clear();
+            if out.capacity() < expected {
+                out.reserve(expected - out.capacity());
+            }
+            decompressor
+                .inner
+                .decompress_to_buffer(raw, out)
+                .map_err(|_| FlatDemoError::DecompressionFailed { block_idx })?;
+            return Ok(());
+        }
+
+        out.clear();
+        out.extend_from_slice(raw);
+        Ok(())
+    }
+}
+
+/// Reusable Zstd decompression context for zero-allocation multi-block playback.
+#[cfg(feature = "zstd")]
+pub struct FlatDemoDecompressor {
+    inner: zstd::bulk::Decompressor<'static>,
+}
+
+#[cfg(feature = "zstd")]
+impl core::fmt::Debug for FlatDemoDecompressor {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("FlatDemoDecompressor").finish()
+    }
+}
+
+#[cfg(feature = "zstd")]
+impl FlatDemoDecompressor {
+    /// Creates a new reusable Zstd decompression context.
+    pub fn new() -> Result<Self, FlatDemoError> {
+        let inner = zstd::bulk::Decompressor::new()
+            .map_err(|_| FlatDemoError::DecompressionFailed { block_idx: 0 })?;
+        Ok(Self { inner })
+    }
 }

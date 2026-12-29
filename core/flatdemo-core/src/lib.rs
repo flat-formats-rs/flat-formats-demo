@@ -16,6 +16,8 @@ pub use header::{
     ChannelType, FLATDEMO_MAGIC, FLATDEMO_VERSION, FlatDemoHeader, SeekBlockDesc,
     TICKS_PER_SEEK_BLOCK,
 };
+#[cfg(feature = "zstd")]
+pub use reader::FlatDemoDecompressor;
 pub use reader::{FlatDemoError, FlatDemoView};
 pub use state::{EntityTransformRecord, SubTickUserCmd};
 #[cfg(feature = "builder")]

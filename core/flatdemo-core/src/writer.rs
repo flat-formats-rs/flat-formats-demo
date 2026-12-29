@@ -8,11 +8,22 @@ use crate::header::{
 };
 
 /// Builder for constructing valid FlatDemo (.fld) containers with $O(1)$ seek tables.
-#[derive(Debug)]
 pub struct FlatDemoBuilder {
     tickrate: u32,
     blocks: Vec<(SeekBlockDesc, Vec<u8>)>,
     current_tick: u64,
+    #[cfg(feature = "zstd")]
+    compressor: Option<zstd::bulk::Compressor<'static>>,
+}
+
+impl core::fmt::Debug for FlatDemoBuilder {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("FlatDemoBuilder")
+            .field("tickrate", &self.tickrate)
+            .field("blocks", &self.blocks.len())
+            .field("current_tick", &self.current_tick)
+            .finish()
+    }
 }
 
 impl FlatDemoBuilder {
@@ -22,6 +33,8 @@ impl FlatDemoBuilder {
             tickrate,
             blocks: Vec::new(),
             current_tick: 0,
+            #[cfg(feature = "zstd")]
+            compressor: zstd::bulk::Compressor::new(3).ok(),
         }
     }
 
@@ -32,8 +45,14 @@ impl FlatDemoBuilder {
         let (payload, compressed_size) = if compress {
             #[cfg(feature = "zstd")]
             {
-                let comp = zstd::encode_all(uncompressed_payload, 3)
-                    .unwrap_or_else(|_| uncompressed_payload.to_vec());
+                let comp = if let Some(compressor) = self.compressor.as_mut() {
+                    compressor
+                        .compress(uncompressed_payload)
+                        .unwrap_or_else(|_| uncompressed_payload.to_vec())
+                } else {
+                    zstd::encode_all(uncompressed_payload, 3)
+                        .unwrap_or_else(|_| uncompressed_payload.to_vec())
+                };
                 let sz = comp.len() as u32;
                 (comp, sz)
             }
