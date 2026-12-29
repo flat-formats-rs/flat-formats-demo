@@ -1,5 +1,5 @@
 use criterion::{Criterion, black_box, criterion_group, criterion_main};
-use flatdemo_core::{FlatDemoBuilder, FlatDemoView};
+use flatdemo_core::{FlatDemoBuilder, FlatDemoDecompressor, FlatDemoView};
 
 fn make_realistic_blocks(count: usize, block_len: usize) -> Vec<Vec<u8>> {
     let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
@@ -68,6 +68,44 @@ fn bench_zstd_reuse(c: &mut Criterion) {
     });
 
     group.finish();
+
+    let mut decomp_group = c.benchmark_group("flatdemo_zstd_decompress_32x4k");
+    let mut decomp = FlatDemoDecompressor::new().expect("decompressor");
+    let mut scratch = Vec::with_capacity(4096);
+    for (idx, expected) in blocks.iter().enumerate() {
+        view.decompress_block_into(idx, &mut decomp, &mut scratch)
+            .expect("decompress_block_into");
+        assert_eq!(&scratch, expected, "decompress_block_into parity mismatch");
+    }
+
+    decomp_group.bench_function("baseline_decode_all_per_block", |b| {
+        b.iter(|| {
+            let mut acc = 0u8;
+            for idx in 0..blocks.len() {
+                let data = view
+                    .decompressed_block_payload(black_box(idx))
+                    .expect("decompressed");
+                acc ^= black_box(data[0]);
+            }
+            black_box(acc)
+        });
+    });
+
+    decomp_group.bench_function("optimized_decompress_block_into", |b| {
+        let mut decomp = FlatDemoDecompressor::new().expect("decompressor");
+        let mut out = Vec::with_capacity(4096);
+        b.iter(|| {
+            let mut acc = 0u8;
+            for idx in 0..blocks.len() {
+                view.decompress_block_into(black_box(idx), &mut decomp, &mut out)
+                    .expect("decompress_block_into");
+                acc ^= black_box(out[0]);
+            }
+            black_box(acc)
+        });
+    });
+
+    decomp_group.finish();
 }
 
 criterion_group!(benches, bench_zstd_reuse);
