@@ -9,6 +9,7 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
+align-kit = { workspace = true }
 silicon-kit = { workspace = true }
 odd-int = { workspace = true }
 narrow-ptr = { workspace = true }

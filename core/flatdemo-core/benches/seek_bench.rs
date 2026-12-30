@@ -30,7 +30,7 @@ fn generate_sample_demo(blocks: usize) -> Vec<u8> {
         }
         builder.add_block(&block_data, 0b11, false);
     }
-    builder.build()
+    builder.build().to_vec()
 }
 
 fn bench_flatdemo(c: &mut Criterion) {

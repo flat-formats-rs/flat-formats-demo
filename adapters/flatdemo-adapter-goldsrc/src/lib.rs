@@ -83,5 +83,5 @@ pub fn convert_goldsrc_dem_to_fld(
         builder.add_block(&dummy, 1, compress);
     }
 
-    Ok(builder.build())
+    Ok(builder.build().to_vec())
 }
