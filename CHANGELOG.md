@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-31
+
+### Added
+
+- **`pack-kit` compact discrete entity state (`flatdemo-core::compact_state`)**: added `EntityDiscreteState` / `PackedEntityDiscreteState` (`#[pack(auto)]`, 6 bounded fields packed into 3-byte `odd_int::U24`), delta-in-place HP/weapon splicing (`apply_damage_in_place`, `switch_weapon_in_place`), and 64-byte/32-byte aligned batch Wire↔RAM lift helpers (`pack_entity_tick_into`, `unpack_entity_tick_into`, `pack_entity_tick_aligned`, `unpack_entity_tick_aligned`).
+  - Criterion A/B (`compact_wire_ab.rs`, 1,000 ticks × 64 players = 64,000 entity-ticks):
+    - Raw wire / RAM footprint: `384,000 B` (`6 B/entity`) → **`192,000 B`** (`3 B/entity`, **−50.0%**).
+    - Batch pack (`U24`): **`127.32 µs`** (`502.7 Melem/s`); batch unpack: **`154.06 µs`** (`415.4 Melem/s`); delta-in-place HP damage: **`148.66 µs`** (`430.5 Melem/s`).
+    - Honest Zstd trade-off: Zstd-3 on flat `19,552 B` vs packed `26,662 B` (+36.4%) — `pack-kit` `U24` targets uncompressed wire/UDP packets and RAM footprint, not pre-Zstd archives.
+- Bumped workspace and internal crate versions from `0.5.0` to `0.6.0`.
+
 ## [0.5.0] - 2026-12-30
 
 ### Changed

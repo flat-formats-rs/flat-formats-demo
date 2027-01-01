@@ -29,7 +29,7 @@ dependencies = [
 [[package]]
 name = "align-kit"
 version = "0.1.0"
-source = "git+https://github.com/ulquiorracode/align-kit-rs.git?branch=dev#3c4cec84773c09e00c0fa48950098d98244da1fc"
+source = "git+https://github.com/ulquiorracode/align-kit-rs.git?branch=dev#62f08e5f28f9af7457225d38b30c2151ba3daf22"
 dependencies = [
  "zerocopy",
 ]
@@ -366,7 +366,7 @@ checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
 name = "flatdemo-adapter-goldsrc"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "flatdemo-core",
  "hldemo",
@@ -378,7 +378,7 @@ dependencies = [
 
 [[package]]
 name = "flatdemo-cli"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -389,13 +389,14 @@ dependencies = [
 
 [[package]]
 name = "flatdemo-core"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "align-kit",
  "blake3",
  "criterion",
  "narrow-ptr",
  "odd-int",
+ "pack-kit",
  "silicon-kit",
  "thiserror",
  "zerocopy",
@@ -613,8 +614,8 @@ dependencies = [
 
 [[package]]
 name = "odd-int"
-version = "0.1.0"
-source = "git+https://github.com/ulquiorracode/odd-int-rs.git?branch=dev#9cee079477156dc0af6041926d9457c715d6b68b"
+version = "0.1.1"
+source = "git+https://github.com/ulquiorracode/odd-int-rs.git?branch=dev#0fcb76b8abbae0c0bbca49974d572cccadf6dd51"
 dependencies = [
  "paste",
  "zerocopy",
@@ -637,6 +638,27 @@ name = "oorandom"
 version = "11.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
+
+[[package]]
+name = "pack-kit"
+version = "0.1.0"
+source = "git+https://github.com/ulquiorracode/pack-kit-rs.git?branch=dev#5aa34113b25367f8e32e3ede96a3385fd534b9e7"
+dependencies = [
+ "align-kit",
+ "odd-int",
+ "pack-kit-derive",
+ "zerocopy",
+]
+
+[[package]]
+name = "pack-kit-derive"
+version = "0.1.0"
+source = "git+https://github.com/ulquiorracode/pack-kit-rs.git?branch=dev#5aa34113b25367f8e32e3ede96a3385fd534b9e7"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "paste"
