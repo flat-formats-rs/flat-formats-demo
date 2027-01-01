@@ -10,6 +10,7 @@ homepage.workspace = true
 
 [dependencies]
 align-kit = { workspace = true }
+pack-kit = { workspace = true }
 silicon-kit = { workspace = true }
 odd-int = { workspace = true }
 narrow-ptr = { workspace = true }
@@ -34,5 +35,9 @@ harness = false
 
 [[bench]]
 name = "zstd_reuse_ab"
+harness = false
+
+[[bench]]
+name = "compact_wire_ab"
 harness = false
 
